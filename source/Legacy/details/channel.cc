@@ -580,6 +580,7 @@ uint32_t impl::hardwareApiToWire(uint32_t a)
     case system::DeviceInfo::HARDWARE_REV_MULTISENSE_KS21i:               return wire::SysDeviceInfo::HARDWARE_REV_MULTISENSE_KS21i;
     case system::DeviceInfo::HARDWARE_REV_MULTISENSE_STLC:                return wire::SysDeviceInfo::HARDWARE_REV_MULTISENSE_STLC;
     case system::DeviceInfo::HARDWARE_REV_MULTISENSE_STT6:                return wire::SysDeviceInfo::HARDWARE_REV_MULTISENSE_STT6;
+    case system::DeviceInfo::HARDWARE_REV_MULTISENSE_STT8:                return wire::SysDeviceInfo::HARDWARE_REV_MULTISENSE_STT8;
     default:
         CRL_DEBUG("unknown API hardware type \"%d\"\n", a);
         return a; // pass through
@@ -609,6 +610,7 @@ uint32_t impl::hardwareWireToApi(uint32_t w)
     case wire::SysDeviceInfo::HARDWARE_REV_MULTISENSE_KS21i:               return system::DeviceInfo::HARDWARE_REV_MULTISENSE_KS21i;
     case wire::SysDeviceInfo::HARDWARE_REV_MULTISENSE_STLC:                return system::DeviceInfo::HARDWARE_REV_MULTISENSE_STLC;
     case wire::SysDeviceInfo::HARDWARE_REV_MULTISENSE_STT6:                return system::DeviceInfo::HARDWARE_REV_MULTISENSE_STT6;
+    case wire::SysDeviceInfo::HARDWARE_REV_MULTISENSE_STT8:                return system::DeviceInfo::HARDWARE_REV_MULTISENSE_STT8;
     default:
         CRL_DEBUG("unknown WIRE hardware type \"%d\"\n", w);
         return w; // pass through

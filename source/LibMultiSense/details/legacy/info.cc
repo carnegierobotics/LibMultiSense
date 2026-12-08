@@ -76,6 +76,8 @@ MultiSenseInfo::DeviceInfo convert(const crl::multisense::details::wire::SysDevi
             {output.hardware_revision = MultiSenseInfo::DeviceInfo::HardwareRevision::STLC; break;}
         case wire::SysDeviceInfo::HARDWARE_REV_MULTISENSE_STT6:
             {output.hardware_revision = MultiSenseInfo::DeviceInfo::HardwareRevision::STT6; break;}
+        case wire::SysDeviceInfo::HARDWARE_REV_MULTISENSE_STT8:
+            {output.hardware_revision = MultiSenseInfo::DeviceInfo::HardwareRevision::STT8; break;}
         default: {CRL_EXCEPTION("Unsupported hardware revision");}
     }
 
@@ -187,6 +189,8 @@ crl::multisense::details::wire::SysDeviceInfo convert(const MultiSenseInfo::Devi
             {output.hardwareRevision = wire::SysDeviceInfo::HARDWARE_REV_MULTISENSE_STLC; break;}
         case MultiSenseInfo::DeviceInfo::HardwareRevision::STT6:
             {output.hardwareRevision = wire::SysDeviceInfo::HARDWARE_REV_MULTISENSE_STT6; break;}
+        case MultiSenseInfo::DeviceInfo::HardwareRevision::STT8:
+            {output.hardwareRevision = wire::SysDeviceInfo::HARDWARE_REV_MULTISENSE_STT8; break;}
         default: {CRL_EXCEPTION("Unsupported hardware revision");}
     }
 
