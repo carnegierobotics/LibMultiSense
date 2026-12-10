@@ -1750,7 +1750,8 @@ struct MultiSenseInfo
             ST25,
             KS21i,
             STLC,
-            STT6
+            STT6,
+            STT8
         };
 
         ///

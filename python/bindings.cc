@@ -791,7 +791,8 @@ PYBIND11_MODULE(_libmultisense, m) {
         .value("ST25", multisense::MultiSenseInfo::DeviceInfo::HardwareRevision::ST25)
         .value("KS21i", multisense::MultiSenseInfo::DeviceInfo::HardwareRevision::KS21i)
         .value("STLC", multisense::MultiSenseInfo::DeviceInfo::HardwareRevision::STLC)
-        .value("STT6", multisense::MultiSenseInfo::DeviceInfo::HardwareRevision::STT6);
+        .value("STT6", multisense::MultiSenseInfo::DeviceInfo::HardwareRevision::STT6)
+        .value("STT8", multisense::MultiSenseInfo::DeviceInfo::HardwareRevision::STT8);
 
     // MultiSenseInfo::DeviceInfo::ImagerType
     py::enum_<multisense::MultiSenseInfo::DeviceInfo::ImagerType>(m, "ImagerType")
