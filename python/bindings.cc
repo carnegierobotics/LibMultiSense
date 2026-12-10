@@ -186,8 +186,14 @@ PYBIND11_MODULE(_libmultisense, m) {
         .def_readonly("output_index", &multisense::SecondaryApplicationData::output_index)
         .def_readonly("frame_id", &multisense::SecondaryApplicationData::frame_id)
         .def_readonly("camera_timestamp", &multisense::SecondaryApplicationData::camera_timestamp)
-        .def_readonly("payload", &multisense::SecondaryApplicationData::payload)
-        .def_readonly("metadata", &multisense::SecondaryApplicationData::metadata);
+        .def_property_readonly("payload", [](const multisense::SecondaryApplicationData &packet)
+        {
+            return packet.payload.get();
+        }, py::return_value_policy::reference_internal)
+        .def_property_readonly("metadata", [](const multisense::SecondaryApplicationData &packet)
+        {
+            return packet.metadata.get();
+        }, py::return_value_policy::reference_internal);
 
     // DataSource
     py::enum_<multisense::DataSource>(m, "DataSource")

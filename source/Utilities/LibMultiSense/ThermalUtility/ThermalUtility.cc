@@ -384,10 +384,11 @@ int main(int argc, char **argv)
     }
 
     const auto device = channel->get_info().device;
-    if (device.hardware_revision !=
-        lms::MultiSenseInfo::DeviceInfo::HardwareRevision::STT6)
+    using HardwareRevision = lms::MultiSenseInfo::DeviceInfo::HardwareRevision;
+    if (device.hardware_revision != HardwareRevision::STT6 &&
+        device.hardware_revision != HardwareRevision::STT8)
     {
-        std::cerr << "ThermalUtility requires an STT6 thermal setup; connected device '"
+        std::cerr << "ThermalUtility requires an STT6 or STT8 thermal setup. Connected device '"
                   << device.camera_name << "' has hardware revision "
                   << static_cast<unsigned>(device.hardware_revision) << '\n';
         return 1;

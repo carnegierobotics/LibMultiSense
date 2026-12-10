@@ -51,6 +51,9 @@ namespace thermal = multisense::secondary_application::thermal;
 namespace
 {
 
+constexpr uint8_t STT6_IMAGER_COUNT = 6;
+constexpr uint8_t STT8_IMAGER_COUNT = 8;
+
 struct Options
 {
     std::string ip_address = "10.66.171.21";
@@ -67,7 +70,8 @@ void usage(const char *name)
               << "\t-a <current-address> : CURRENT IPV4 address (default=10.66.171.21)\n"
               << "\t-m <mtu>             : MTU to use to communicate with the camera (default=1500)\n"
               << "\t-c <action>          : One of get, set, verify\n"
-              << "\t-i <imager>          : Imager 0-5 in order 0a,0b,1a,1b,2a,2b (default=0)\n"
+              << "\t-i <imager>          : Imager ID 0-5 on STT6 or 0-7 on STT8 (default=0)\n"
+              << "\t                       STT6 order is 0a,0b,1a,1b,2a,2b\n"
               << "\t-f <file>            : Required input for set/verify; optional output for get\n";
 }
 
@@ -85,9 +89,10 @@ std::optional<Options> parse_options(int argc, char **argv)
             case 'i':
             {
                 const auto imager = std::stoul(optarg);
-                if (imager > 5)
+                if (imager >= STT8_IMAGER_COUNT)
                 {
-                    std::cerr << "Imager must be in the range 0-5\n";
+                    std::cerr << "Imager must be in the range 0-"
+                              << (STT8_IMAGER_COUNT - 1) << '\n';
                     return std::nullopt;
                 }
                 options.imager = static_cast<uint8_t>(imager);
@@ -233,12 +238,23 @@ int main(int argc, char **argv)
     }
 
     const auto device = channel->get_info().device;
-    if (device.hardware_revision !=
-        lms::MultiSenseInfo::DeviceInfo::HardwareRevision::STT6)
+    using HardwareRevision = lms::MultiSenseInfo::DeviceInfo::HardwareRevision;
+    if (device.hardware_revision != HardwareRevision::STT6 &&
+        device.hardware_revision != HardwareRevision::STT8)
     {
-        std::cerr << "ThermalCalUtility requires an STT6 thermal setup; connected device '"
+        std::cerr << "ThermalCalUtility requires an STT6 or STT8 thermal setup. Connected device '"
                   << device.camera_name << "' has hardware revision "
                   << static_cast<unsigned>(device.hardware_revision) << '\n';
+        return 1;
+    }
+
+    const auto imager_count = (device.hardware_revision == HardwareRevision::STT8) ?
+        STT8_IMAGER_COUNT : STT6_IMAGER_COUNT;
+    if (options->imager >= imager_count)
+    {
+        std::cerr << "Imager " << static_cast<unsigned>(options->imager)
+                  << " is out of range for '" << device.camera_name
+                  << "' (valid IDs are 0-" << (imager_count - 1) << ")\n";
         return 1;
     }
 
