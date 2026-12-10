@@ -52,6 +52,10 @@ static CRL_CONSTEXPR uint32_t THERMAL_GROUP_MAGIC = 0x43543654u;
 static CRL_CONSTEXPR uint16_t THERMAL_GROUP_VERSION = 1;
 static CRL_CONSTEXPR uint8_t THERMAL_MAX_IMAGERS = 8;
 
+// The calibration ID range depends on the connected box's hardware revision.
+static CRL_CONSTEXPR uint8_t THERMAL_STT6_IMAGER_COUNT = 6;
+static CRL_CONSTEXPR uint8_t THERMAL_STT8_IMAGER_COUNT = 8;
+
 enum ThermalPayloadType : uint16_t {
     THERMAL_PAYLOAD_FRAME_GROUP = 1,
     THERMAL_PAYLOAD_CALIBRATION = 2,

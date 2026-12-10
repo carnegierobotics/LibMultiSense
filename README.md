@@ -1484,7 +1484,8 @@ calibrations are returned as the standard `CameraCalibration` type by `thermal.g
 
 Complete C++ and Python image-capture examples are also available as `ThermalUtility` and
 `multisense_thermal_utility`. `ThermalCalUtility` and `multisense_thermal_cal_utility` manage
-per-imager calibrations:
+per-imager calibrations. These utilities support STT6 and STT8 boxes. Calibration imager IDs
+range from 0 to 5 on STT6 and from 0 to 7 on STT8.
 
 ```bash
 ThermalUtility -a 10.66.171.21 -n 1 -o thermal_output

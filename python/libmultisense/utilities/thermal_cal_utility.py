@@ -37,6 +37,12 @@ from pathlib import Path
 import libmultisense as lms
 
 
+IMAGER_COUNTS = {
+    lms.HardwareRevision.STT6: lms.secondary_application.thermal.STT6_IMAGER_COUNT,
+    lms.HardwareRevision.STT8: lms.secondary_application.thermal.STT8_IMAGER_COUNT,
+}
+
+
 def get_calibration(channel, imager, calibration_file):
     calibration = lms.secondary_application.thermal.get_calibration(channel, imager)
     if calibration is None:
@@ -98,9 +104,12 @@ def main():
         "-c", "--action", choices=("get", "set", "verify"), required=True,
         help="Calibration action",
     )
+    stt6_max_imager_id = IMAGER_COUNTS[lms.HardwareRevision.STT6] - 1
+    stt8_max_imager_id = IMAGER_COUNTS[lms.HardwareRevision.STT8] - 1
     parser.add_argument(
-        "-i", "--imager", type=int, choices=range(6), default=0,
-        help="Imager 0-5 in order 0a,0b,1a,1b,2a,2b",
+        "-i", "--imager", type=int, choices=range(max(IMAGER_COUNTS.values())), default=0,
+        help=f"Imager ID 0-{stt6_max_imager_id} on STT6 or 0-{stt8_max_imager_id} on STT8. "
+             "STT6 order is 0a,0b,1a,1b,2a,2b.",
     )
     parser.add_argument(
         "-f", "--file", type=Path,
@@ -117,11 +126,18 @@ def main():
 
     with lms.Channel.create(channel_config) as channel:
         device = channel.get_info().device
-        if device.hardware_revision != lms.HardwareRevision.STT6:
+        imager_count = IMAGER_COUNTS.get(device.hardware_revision)
+        if imager_count is None:
             raise RuntimeError(
-                "thermal calibration utility requires an STT6 thermal setup; "
-                f"connected device '{device.camera_name}' has hardware revision "
+                "thermal calibration utility requires an STT6 or STT8 thermal setup. "
+                f"Connected device '{device.camera_name}' has hardware revision "
                 f"{device.hardware_revision}"
+            )
+
+        if args.imager >= imager_count:
+            raise RuntimeError(
+                f"imager {args.imager} is out of range for '{device.camera_name}' "
+                f"(valid IDs are 0-{imager_count - 1})"
             )
 
         status = channel.start_streams([lms.DataSource.THERMAL])

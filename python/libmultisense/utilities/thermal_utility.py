@@ -64,10 +64,12 @@ def main():
 
     with lms.Channel.create(channel_config) as channel:
         device = channel.get_info().device
-        if device.hardware_revision != lms.HardwareRevision.STT6:
+        if device.hardware_revision not in (
+            lms.HardwareRevision.STT6, lms.HardwareRevision.STT8
+        ):
             raise RuntimeError(
-                "thermal utility requires an STT6 thermal setup; "
-                f"connected device '{device.camera_name}' has hardware revision "
+                "thermal utility requires an STT6 or STT8 thermal setup. "
+                f"Connected device '{device.camera_name}' has hardware revision "
                 f"{device.hardware_revision}"
             )
 
