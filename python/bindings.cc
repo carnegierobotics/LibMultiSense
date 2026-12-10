@@ -47,6 +47,7 @@
 #include <MultiSense/MultiSenseMultiChannel.hh>
 #include <MultiSense/MultiSenseSecondaryApplication.hh>
 #include <MultiSense/MultiSenseUtilities.hh>
+#include <MultiSense/wire/ThermalMessage.hh>
 
 #ifdef BUILD_JSON
 #include <MultiSense/MultiSenseSerialization.hh>
@@ -80,6 +81,7 @@ namespace {
 using SSizeVector = std::vector<py::ssize_t>;
 
 namespace public_thermal = multisense::secondary_application::thermal;
+namespace thermal_wire = crl::multisense::details::wire;
 
 py::array readonly_image_array(const multisense::Image &image,
                                const py::ssize_t element_size,
@@ -157,6 +159,8 @@ PYBIND11_MODULE(_libmultisense, m) {
         m.def_submodule("secondary_application", "Secondary-application protocol types");
     auto thermal = secondary_application.def_submodule("thermal", "Thermal application types");
     thermal.attr("APPLICATION_NAME") = public_thermal::APPLICATION_NAME;
+    thermal.attr("STT6_IMAGER_COUNT") = thermal_wire::THERMAL_STT6_IMAGER_COUNT;
+    thermal.attr("STT8_IMAGER_COUNT") = thermal_wire::THERMAL_STT8_IMAGER_COUNT;
 
     py::class_<public_thermal::Config>(thermal, "Config")
         .def(py::init<>())

@@ -38,8 +38,8 @@ import libmultisense as lms
 
 
 IMAGER_COUNTS = {
-    lms.HardwareRevision.STT6: 6,
-    lms.HardwareRevision.STT8: 8,
+    lms.HardwareRevision.STT6: lms.secondary_application.thermal.STT6_IMAGER_COUNT,
+    lms.HardwareRevision.STT8: lms.secondary_application.thermal.STT8_IMAGER_COUNT,
 }
 
 
@@ -104,9 +104,11 @@ def main():
         "-c", "--action", choices=("get", "set", "verify"), required=True,
         help="Calibration action",
     )
+    stt6_max_imager_id = IMAGER_COUNTS[lms.HardwareRevision.STT6] - 1
+    stt8_max_imager_id = IMAGER_COUNTS[lms.HardwareRevision.STT8] - 1
     parser.add_argument(
         "-i", "--imager", type=int, choices=range(max(IMAGER_COUNTS.values())), default=0,
-        help="Imager ID 0-5 on STT6 or 0-7 on STT8. "
+        help=f"Imager ID 0-{stt6_max_imager_id} on STT6 or 0-{stt8_max_imager_id} on STT8. "
              "STT6 order is 0a,0b,1a,1b,2a,2b.",
     )
     parser.add_argument(

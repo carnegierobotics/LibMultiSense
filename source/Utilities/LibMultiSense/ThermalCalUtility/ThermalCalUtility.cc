@@ -42,17 +42,16 @@
 #include <MultiSense/MultiSenseChannel.hh>
 #include <MultiSense/MultiSenseSecondaryApplication.hh>
 #include <MultiSense/MultiSenseUtilities.hh>
+#include <MultiSense/wire/ThermalMessage.hh>
 
 #include "getopt/getopt.h"
 
 namespace lms = multisense;
 namespace thermal = multisense::secondary_application::thermal;
+namespace thermal_wire = crl::multisense::details::wire;
 
 namespace
 {
-
-constexpr uint8_t STT6_IMAGER_COUNT = 6;
-constexpr uint8_t STT8_IMAGER_COUNT = 8;
 
 struct Options
 {
@@ -70,7 +69,8 @@ void usage(const char *name)
               << "\t-a <current-address> : CURRENT IPV4 address (default=10.66.171.21)\n"
               << "\t-m <mtu>             : MTU to use to communicate with the camera (default=1500)\n"
               << "\t-c <action>          : One of get, set, verify\n"
-              << "\t-i <imager>          : Imager ID 0-5 on STT6 or 0-7 on STT8 (default=0)\n"
+              << "\t-i <imager>          : Imager ID 0-" << (thermal_wire::THERMAL_STT6_IMAGER_COUNT - 1)
+              << " on STT6 or 0-" << (thermal_wire::THERMAL_STT8_IMAGER_COUNT - 1) << " on STT8 (default=0)\n"
               << "\t                       STT6 order is 0a,0b,1a,1b,2a,2b\n"
               << "\t-f <file>            : Required input for set/verify; optional output for get\n";
 }
@@ -89,10 +89,10 @@ std::optional<Options> parse_options(int argc, char **argv)
             case 'i':
             {
                 const auto imager = std::stoul(optarg);
-                if (imager >= STT8_IMAGER_COUNT)
+                if (imager >= thermal_wire::THERMAL_STT8_IMAGER_COUNT)
                 {
                     std::cerr << "Imager must be in the range 0-"
-                              << (STT8_IMAGER_COUNT - 1) << '\n';
+                              << (thermal_wire::THERMAL_STT8_IMAGER_COUNT - 1) << '\n';
                     return std::nullopt;
                 }
                 options.imager = static_cast<uint8_t>(imager);
@@ -249,7 +249,7 @@ int main(int argc, char **argv)
     }
 
     const auto imager_count = (device.hardware_revision == HardwareRevision::STT8) ?
-        STT8_IMAGER_COUNT : STT6_IMAGER_COUNT;
+        thermal_wire::THERMAL_STT8_IMAGER_COUNT : thermal_wire::THERMAL_STT6_IMAGER_COUNT;
     if (options->imager >= imager_count)
     {
         std::cerr << "Imager " << static_cast<unsigned>(options->imager)
