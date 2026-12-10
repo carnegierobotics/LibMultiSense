@@ -804,6 +804,14 @@ PYBIND11_MODULE(_libmultisense, m) {
         .value("STT6", multisense::MultiSenseInfo::DeviceInfo::HardwareRevision::STT6)
         .value("STT8", multisense::MultiSenseInfo::DeviceInfo::HardwareRevision::STT8);
 
+    py::enum_<public_thermal::ImagerState>(thermal, "ImagerState")
+        .value("NO_LINK", public_thermal::ImagerState::NO_LINK)
+        .value("LINK_PRESENT", public_thermal::ImagerState::LINK_PRESENT)
+        .value("OPERATIONAL", public_thermal::ImagerState::OPERATIONAL);
+    thermal.def("imager_count", &public_thermal::imager_count, py::arg("hardware_revision"));
+    thermal.def("imager_state", &public_thermal::imager_state,
+                py::arg("hardware_revision"), py::arg("imager_enable_mask"), py::arg("imager_id"));
+
     // MultiSenseInfo::DeviceInfo::ImagerType
     py::enum_<multisense::MultiSenseInfo::DeviceInfo::ImagerType>(m, "ImagerType")
         .value("UNKNOWN", multisense::MultiSenseInfo::DeviceInfo::ImagerType::UNKNOWN)

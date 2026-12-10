@@ -35,6 +35,7 @@ namespace
 
 namespace thermal = secondary_application::thermal;
 namespace thermal_wire = crl::multisense::details::wire;
+using HardwareRevision = MultiSenseInfo::DeviceInfo::HardwareRevision;
 
 template<typename WireType>
 std::optional<WireType> deserialize_thermal_wire_payload(const uint8_t *payload,
@@ -108,6 +109,48 @@ std::optional<std::string> extract_thermal_calibration_yaml(const std::string &d
 }
 
 } // namespace
+
+std::size_t thermal::imager_count(const HardwareRevision hardware_revision)
+{
+    switch (hardware_revision)
+    {
+        case HardwareRevision::STT6:
+            return thermal_wire::THERMAL_STT6_IMAGER_COUNT;
+        case HardwareRevision::STT8:
+            return thermal_wire::THERMAL_STT8_IMAGER_COUNT;
+        default:
+            return 0;
+    }
+}
+
+std::optional<thermal::ImagerState> thermal::imager_state(const HardwareRevision hardware_revision,
+                                                        const uint32_t imager_enable_mask,
+                                                        const std::size_t imager_id)
+{
+    if (imager_id >= imager_count(hardware_revision))
+    {
+        return std::nullopt;
+    }
+
+    constexpr std::size_t bits_per_digit = 4;
+    if (hardware_revision == HardwareRevision::STT8)
+    {
+        // Each STT8 slot reports a four-bit state.
+        const auto state = (imager_enable_mask >> (imager_id * bits_per_digit)) & 0xfu;
+        if (state > static_cast<uint32_t>(ImagerState::OPERATIONAL))
+        {
+            return std::nullopt;
+        }
+        return static_cast<ImagerState>(state);
+    }
+
+    // Each STT6 deserializer reports two camera-presence bits in its own digit.
+    constexpr std::size_t imagers_per_deserializer = 2;
+    const auto digit = imager_id / imagers_per_deserializer;
+    const auto bit = imager_id % imagers_per_deserializer;
+    return (imager_enable_mask & (1u << (digit * bits_per_digit + bit))) != 0 ?
+        ImagerState::OPERATIONAL : ImagerState::NO_LINK;
+}
 
 template<>
 std::optional<thermal::Config>
