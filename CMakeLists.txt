@@ -195,17 +195,17 @@ if (NOT ${CMAKE_VERSION} VERSION_LESS "3.12")
     file(GENERATE
          OUTPUT "${CMAKE_BINARY_DIR}/LibMultiSense.pc"
          CONTENT
-         "prefix=\${prefix}
-         exec_prefix=\${prefix}
-         libdir=\${prefix}/lib
-         includedir=\${prefix}/include
+         "prefix=${CMAKE_INSTALL_PREFIX}
+exec_prefix=\${prefix}
+libdir=\${prefix}/lib
+includedir=\${prefix}/include
 
-         Name: ${PROJECT_NAME}
-         Description: ${CMAKE_PROJECT_DESCRIPTION}
-         URL: ${CMAKE_PROJECT_HOMEPAGE_URL}
-         Version: ${PROJECT_VERSION}
-         Cflags: -I\${includedir}
-         Libs: -L\${libdir} -lMultiSense"
+Name: ${PROJECT_NAME}
+Description: ${CMAKE_PROJECT_DESCRIPTION}
+URL: ${CMAKE_PROJECT_HOMEPAGE_URL}
+Version: ${PROJECT_VERSION}
+Cflags: -I\${includedir}
+Libs: -L\${libdir} -lMultiSense"
 )
 
     install(FILES ${CMAKE_BINARY_DIR}/LibMultiSense.pc DESTINATION lib/pkgconfig COMPONENT development)
