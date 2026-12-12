@@ -1482,6 +1482,11 @@ thermal settings follow the same `query_config`, modify fields, then `send_confi
 calibrations are returned as the standard `CameraCalibration` type by `thermal.get_calibration` in Python and
 `thermal::get_calibration` in C++.
 
+Use `thermal::imager_state(hardware_revision, imager_enable_mask, imager_id)` in C++ or
+`thermal.imager_state(...)` in Python to decode a slot from a configuration or frame group.
+STT6 uses two camera-presence bits per deserializer. STT8 reports one state per imager ID
+from 0 through 7 and distinguishes a link from an operational camera.
+
 Complete C++ and Python image-capture examples are also available as `ThermalUtility` and
 `multisense_thermal_utility`. `ThermalCalUtility` and `multisense_thermal_cal_utility` manage
 per-imager calibrations. These utilities support STT6 and STT8 boxes. Calibration imager IDs

@@ -152,6 +152,59 @@ std::vector<uint8_t> make_thermal_calibration_response(const uint8_t imager_id,
 
 } // namespace
 
+TEST(thermal_imager_state, stt6_uses_two_presence_bits_per_deserializer)
+{
+    namespace thermal = secondary_application::thermal;
+    using State = thermal::ImagerState;
+    constexpr auto hardware = MultiSenseInfo::DeviceInfo::HardwareRevision::STT6;
+
+    ASSERT_EQ(thermal::imager_count(hardware), 6u);
+    for (std::size_t id = 0; id < thermal::imager_count(hardware); ++id)
+    {
+        SCOPED_TRACE(id);
+        EXPECT_EQ(thermal::imager_state(hardware, 0x000u, id), State::NO_LINK);
+        EXPECT_EQ(thermal::imager_state(hardware, 0x333u, id), State::OPERATIONAL);
+        EXPECT_EQ(thermal::imager_state(hardware, 0x001u, id), id == 0 ? State::OPERATIONAL : State::NO_LINK);
+        EXPECT_EQ(thermal::imager_state(hardware, 0x002u, id), id == 1 ? State::OPERATIONAL : State::NO_LINK);
+        EXPECT_EQ(thermal::imager_state(hardware, 0x010u, id), id == 2 ? State::OPERATIONAL : State::NO_LINK);
+    }
+
+    EXPECT_EQ(thermal::imager_state(hardware, 0x200u, 5), State::OPERATIONAL);
+    EXPECT_EQ(thermal::imager_state(hardware, 0xffffffffu, 6), std::nullopt);
+}
+
+TEST(thermal_imager_state, stt8_uses_one_four_bit_state_per_slot)
+{
+    namespace thermal = secondary_application::thermal;
+    using State = thermal::ImagerState;
+    constexpr auto hardware = MultiSenseInfo::DeviceInfo::HardwareRevision::STT8;
+
+    ASSERT_EQ(thermal::imager_count(hardware), 8u);
+    for (std::size_t id = 0; id < thermal::imager_count(hardware); ++id)
+    {
+        SCOPED_TRACE(id);
+        EXPECT_EQ(thermal::imager_state(hardware, 0x00000000u, id), State::NO_LINK);
+        EXPECT_EQ(thermal::imager_state(hardware, 0x11111111u, id), State::LINK_PRESENT);
+        EXPECT_EQ(thermal::imager_state(hardware, 0x22222222u, id), State::OPERATIONAL);
+        EXPECT_EQ(thermal::imager_state(hardware, 0xaaaaaaaau, id), std::nullopt);
+        EXPECT_EQ(thermal::imager_state(hardware, 0x00220000u, id),
+                  id == 4 || id == 5 ? State::OPERATIONAL : State::NO_LINK);
+    }
+
+    EXPECT_EQ(thermal::imager_state(hardware, 0x10221001u, 7), State::LINK_PRESENT);
+    EXPECT_EQ(thermal::imager_state(hardware, 0x20000000u, 7), State::OPERATIONAL);
+    EXPECT_EQ(thermal::imager_state(hardware, 0xffffffffu, 8), std::nullopt);
+}
+
+TEST(thermal_imager_state, other_revisions_have_no_thermal_slots)
+{
+    namespace thermal = secondary_application::thermal;
+    constexpr auto hardware = MultiSenseInfo::DeviceInfo::HardwareRevision::S27;
+
+    EXPECT_EQ(thermal::imager_count(hardware), 0u);
+    EXPECT_EQ(thermal::imager_state(hardware, 0x22222222u, 0), std::nullopt);
+}
+
 TEST(secondary_application_payload, thermal_public_types)
 {
     namespace thermal = multisense::secondary_application::thermal;
