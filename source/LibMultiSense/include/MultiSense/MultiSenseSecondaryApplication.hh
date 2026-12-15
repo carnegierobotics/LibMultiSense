@@ -13,6 +13,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -35,6 +36,38 @@ namespace thermal
 /// @brief The name used to identify the thermal secondary application
 ///
 inline constexpr char APPLICATION_NAME[] = "crl_thermal";
+
+///
+/// @brief The status reported by a thermal imager slot
+///
+enum class ImagerState : uint8_t
+{
+    NO_LINK = 0,
+    LINK_PRESENT = 1,
+    OPERATIONAL = 2,
+};
+
+///
+/// @brief The number of thermal imager slots supported by a hardware revision
+/// @return The slot count, or zero for an unsupported revision
+///
+MULTISENSE_API std::size_t imager_count(MultiSenseInfo::DeviceInfo::HardwareRevision hardware_revision);
+
+///
+/// @brief Decode the state of an imager from the device's thermal configuration or frame group
+///
+/// STT6 reports presence only. A present STT6 imager is reported as OPERATIONAL.
+///
+/// @param hardware_revision The hardware revision of the connected device
+/// @param imager_enable_mask The raw mask from Config or FrameGroup
+/// @param imager_id The same numeric imager ID used for images and calibration
+/// @return The imager state, or std::nullopt for unsupported hardware, an invalid ID,
+///         or an unrecognized state
+///
+MULTISENSE_API std::optional<ImagerState> imager_state(
+    MultiSenseInfo::DeviceInfo::HardwareRevision hardware_revision,
+    uint32_t imager_enable_mask,
+    std::size_t imager_id);
 
 ///
 /// @brief Imager correction-mask bits
@@ -91,7 +124,7 @@ struct Config
     uint8_t max_imagers = 0;
 
     ///
-    /// @brief A bitmask identifying the enabled imagers; read-only
+    /// @brief Raw imager status mask for imager_state(). This field is read-only.
     ///
     uint32_t imager_enable_mask = 0;
 
@@ -218,7 +251,7 @@ struct FrameGroup
     bool ptp_locked = false;
 
     ///
-    /// @brief A bitmask identifying the enabled imagers
+    /// @brief Raw, device-specific imager status mask, decoded by imager_state()
     ///
     uint32_t imager_enable_mask = 0;
 
